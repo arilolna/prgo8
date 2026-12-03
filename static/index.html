@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HLS Player — pr8go</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; }
+    video { width: 100%; background: #000; border-radius: 8px; }
+    #status { margin-top: .75rem; color: #555; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <h1>HLS-потік</h1>
+  <video id="video" controls muted playsinline></video>
+  <div id="status">Ініціалізація…</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <script>
+    const src = "/hls/playlist.m3u8";
+    const video = document.getElementById("video");
+    const status = document.getElementById("status");
+
+    if (window.Hls && Hls.isSupported()) {
+      const hls = new Hls();
+      hls.loadSource(src);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, (_, d) => {
+        status.textContent = "Маніфест завантажено, рівнів якості: " + d.levels.length;
+      });
+      hls.on(Hls.Events.FRAG_LOADED, (_, d) => {
+        status.textContent = "Завантажено сегмент #" + d.frag.sn;
+      });
+      hls.on(Hls.Events.ERROR, (_, d) => {
+        status.textContent = "Помилка: " + d.details;
+      });
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = src; // нативна підтримка (Safari)
+      status.textContent = "Нативне відтворення HLS";
+    } else {
+      status.textContent = "Браузер не підтримує HLS";
+    }
+  </script>
+</body>
+</html>
